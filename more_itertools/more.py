@@ -1084,10 +1084,19 @@ def windowed(seq, n, fillvalue=None, step=1, wrap=False):
             window.append(item)
             yield tuple(window)
     else:
-        # For step > 1, pad with fillvalue to handle trailing partial windows
-        padding = (fillvalue,) * (n - 1)
-        filler = map(window.append, chain(iterator, padding))
-        for _ in islice(filler, step - 1, None, step):
+        while True:
+            items = tuple(islice(iterator, step))
+            if not items:
+                return
+
+            window.extend(items)
+            if len(items) < step:
+                if step > n and len(items) <= step - n:
+                    return
+                window.extend((fillvalue,) * (step - len(items)))
+                yield tuple(window)
+                return
+
             yield tuple(window)
 
 
