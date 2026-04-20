@@ -1084,8 +1084,9 @@ def windowed(seq, n, fillvalue=None, step=1, wrap=False):
             window.append(item)
             yield tuple(window)
     else:
-        # For step > 1, pad with fillvalue to handle trailing partial windows
-        padding = (fillvalue,) * (n - 1)
+        # Pad with just enough fill values to emit the final partial window
+        # without creating an extra all-padding tail when windows overlap.
+        padding = (fillvalue,) * (n - 1 if step >= n else step - 1)
         filler = map(window.append, chain(iterator, padding))
         for _ in islice(filler, step - 1, None, step):
             yield tuple(window)
